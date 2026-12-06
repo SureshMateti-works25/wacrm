@@ -17,6 +17,8 @@ export interface ApplyPresetSummary {
   tagsSkipped: number;
   quickRepliesCreated: number;
   quickRepliesSkipped: number;
+  catalogItemsCreated: number;
+  catalogItemsSkipped: number;
   currencyUpdated: boolean;
 }
 
@@ -46,6 +48,8 @@ export async function applyBusinessPreset(
     tagsSkipped: 0,
     quickRepliesCreated: 0,
     quickRepliesSkipped: 0,
+    catalogItemsCreated: 0,
+    catalogItemsSkipped: 0,
     currencyUpdated: false,
   };
 
@@ -208,7 +212,50 @@ export async function applyBusinessPreset(
     summary.quickRepliesCreated = repliesToInsert.length;
   }
 
-  // 5. Optional default currency
+  // 5. Catalog items
+  const { data: existingCatalog, error: catalogListErr } = await supabase
+    .from('catalog_items')
+    .select('name')
+    .eq('account_id', accountId);
+
+  if (!catalogListErr) {
+    const existingCatalogNames = new Set(
+      (existingCatalog ?? []).map((c: { name: string }) =>
+        c.name.trim().toLowerCase(),
+      ),
+    );
+
+    const catalogToInsert = preset.catalogItems.filter(
+      (c) => !existingCatalogNames.has(c.name.trim().toLowerCase()),
+    );
+    summary.catalogItemsSkipped =
+      preset.catalogItems.length - catalogToInsert.length;
+
+    if (catalogToInsert.length > 0) {
+      const { error: catalogInsertErr } = await supabase
+        .from('catalog_items')
+        .insert(
+          catalogToInsert.map((c) => ({
+            account_id: accountId,
+            user_id: userId,
+            name: c.name,
+            category: c.category,
+            price: c.price,
+            currency: c.currency,
+            description: c.description,
+            in_stock: true,
+          })),
+        );
+      if (catalogInsertErr) {
+        throw new Error(
+          `Failed to create catalog items: ${catalogInsertErr.message}`,
+        );
+      }
+      summary.catalogItemsCreated = catalogToInsert.length;
+    }
+  }
+
+  // 6. Optional default currency
   if (applyCurrency) {
     const { error: currencyErr } = await supabase
       .from('accounts')

@@ -712,3 +712,22 @@ export interface QuickReply {
   created_at: string;
   updated_at: string;
 }
+
+// ============================================================
+// Catalog / Menu items — reusable product cards (migration 061)
+// ============================================================
+
+export interface CatalogItem {
+  id: string;
+  account_id: string;
+  user_id: string;
+  name: string;
+  category: string;
+  price: number;
+  currency: string;
+  description?: string | null;
+  image_url?: string | null;
+  in_stock: boolean;
+  created_at: string;
+  updated_at: string;
+}

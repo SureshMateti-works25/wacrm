@@ -14,12 +14,13 @@ describe('BUSINESS_PRESETS', () => {
     expect(ids).toEqual(['gas_agency', 'saree_shop', 'curry_shop']);
   });
 
-  it('has valid interactive payloads and non-empty stages, fields, and tags', () => {
+  it('has valid interactive payloads and non-empty stages, fields, tags, and catalog items', () => {
     for (const preset of BUSINESS_PRESETS) {
       expect(preset.pipeline.stages.length).toBeGreaterThanOrEqual(3);
       expect(preset.customFields.length).toBeGreaterThanOrEqual(3);
       expect(preset.tags.length).toBeGreaterThanOrEqual(3);
       expect(preset.quickReplies.length).toBeGreaterThanOrEqual(2);
+      expect(preset.catalogItems.length).toBeGreaterThanOrEqual(2);
 
       for (const qr of preset.quickReplies) {
         if (qr.kind === 'interactive') {
@@ -44,6 +45,7 @@ function createMockSupabase(existing?: {
   custom_fields?: { field_name: string }[];
   tags?: { name: string }[];
   quick_replies?: { title: string }[];
+  catalog_items?: { name: string }[];
 }) {
   const inserts: Record<string, unknown[]> = {};
   const updates: Record<string, unknown[]> = {};
@@ -103,6 +105,8 @@ describe('applyBusinessPreset', () => {
       tagsSkipped: 0,
       quickRepliesCreated: 3,
       quickRepliesSkipped: 0,
+      catalogItemsCreated: 3,
+      catalogItemsSkipped: 0,
       currencyUpdated: true,
     });
     expect(inserts.pipelines).toHaveLength(1);
@@ -110,6 +114,7 @@ describe('applyBusinessPreset', () => {
     expect(inserts.custom_fields).toHaveLength(4);
     expect(inserts.tags).toHaveLength(4);
     expect(inserts.quick_replies).toHaveLength(3);
+    expect(inserts.catalog_items).toHaveLength(3);
     expect(updates.accounts).toEqual([{ default_currency: 'INR' }]);
   });
 
@@ -119,6 +124,7 @@ describe('applyBusinessPreset', () => {
       custom_fields: [{ field_name: 'spice level' }],
       tags: [{ name: 'REGULAR' }],
       quick_replies: [{ title: 'order ready' }],
+      catalog_items: [{ name: 'chicken curry family pack' }],
     });
 
     const summary = await applyBusinessPreset(client, {
@@ -137,6 +143,8 @@ describe('applyBusinessPreset', () => {
       tagsSkipped: 1,
       quickRepliesCreated: 2,
       quickRepliesSkipped: 1,
+      catalogItemsCreated: 2,
+      catalogItemsSkipped: 1,
       currencyUpdated: false,
     });
     expect(inserts.pipelines).toBeUndefined();
@@ -144,5 +152,6 @@ describe('applyBusinessPreset', () => {
     expect(inserts.custom_fields).toHaveLength(3);
     expect(inserts.tags).toHaveLength(3);
     expect(inserts.quick_replies).toHaveLength(2);
+    expect(inserts.catalog_items).toHaveLength(2);
   });
 });

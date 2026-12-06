@@ -21,6 +21,7 @@ import {
   Sparkles,
   Plus,
   MessageSquareDashed,
+  ShoppingBag,
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -53,8 +54,10 @@ import {
   blankButtonsPayload,
 } from "@/components/interactive/interactive-builder";
 import { validateInteractivePayload } from "@/lib/whatsapp/interactive";
-import type { InteractiveMessagePayload, QuickReply } from "@/types";
+import type { CatalogItem, InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
+import { CatalogPicker } from "./catalog-picker";
+import { formatCatalogItemMessage } from "@/lib/catalog/catalog";
 
 /** Media content types an agent can send from the composer. */
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
@@ -169,6 +172,7 @@ export function MessageComposer({
     useState<InteractiveMessagePayload>(blankButtonsPayload);
   const [savingQuickReply, setSavingQuickReply] = useState(false);
   const [quickReplyOpen, setQuickReplyOpen] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(false);
 
   // Media attachment state. `draft` holds an uploaded-but-not-yet-sent
   // attachment; `busy` covers the upload/transcode window.
@@ -715,8 +719,25 @@ export function MessageComposer({
                 <Zap className="mr-2 h-4 w-4" />
                 {t("quickReplies")}
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setCatalogOpen(true)}>
+                <ShoppingBag className="mr-2 h-4 w-4" />
+                Catalog &amp; menu
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          <GatedButton
+            variant="ghost"
+            size="sm"
+            canAct={!readOnly}
+            gateReason={tGate("reasons.sendMessages")}
+            disabled={inputsDisabled}
+            title={readOnly ? undefined : "Catalog & menu"}
+            className="h-9 w-9 shrink-0 p-0 text-muted-foreground hover:text-primary"
+            onClick={() => setCatalogOpen(true)}
+          >
+            <ShoppingBag className="h-4 w-4" />
+          </GatedButton>
 
           <GatedButton
             variant="ghost"
@@ -832,6 +853,34 @@ export function MessageComposer({
         open={quickReplyOpen}
         onOpenChange={setQuickReplyOpen}
         onPick={handlePickQuickReply}
+      />
+
+      {/* Catalog / menu picker. */}
+      <CatalogPicker
+        open={catalogOpen}
+        onOpenChange={setCatalogOpen}
+        onSendItem={(item: CatalogItem) => {
+          setCatalogOpen(false);
+          const caption = formatCatalogItemMessage(item);
+          if (item.image_url) {
+            onSendMedia({
+              kind: "image",
+              mediaUrl: item.image_url,
+              path: "",
+              caption,
+              replyToId: replyTo?.id,
+            });
+          } else {
+            onSend(caption, replyTo?.id);
+          }
+          onClearReply?.();
+        }}
+        onInsertItem={(item: CatalogItem) => {
+          setCatalogOpen(false);
+          const formatted = formatCatalogItemMessage(item);
+          setText((prev) => (prev.trim() ? `${prev}\n${formatted}` : formatted));
+          textareaRef.current?.focus();
+        }}
       />
     </div>
   );

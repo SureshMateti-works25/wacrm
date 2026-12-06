@@ -24,6 +24,14 @@ export interface PresetQuickReply {
   interactive_payload?: InteractiveMessagePayload;
 }
 
+export interface PresetCatalogItem {
+  name: string;
+  category: string;
+  price: number;
+  currency: string;
+  description: string;
+}
+
 export interface BusinessPreset {
   id: BusinessPresetId;
   name: string;
@@ -37,6 +45,7 @@ export interface BusinessPreset {
   customFields: PresetCustomField[];
   tags: PresetTag[];
   quickReplies: PresetQuickReply[];
+  catalogItems: PresetCatalogItem[];
 }
 
 export const BUSINESS_PRESETS: readonly BusinessPreset[] = [
@@ -96,6 +105,29 @@ export const BUSINESS_PRESETS: readonly BusinessPreset[] = [
         kind: 'text',
         content_text:
           'Hello! It has been ~30 days since your last cylinder delivery. Reply BOOK to schedule your next refill.',
+      },
+    ],
+    catalogItems: [
+      {
+        name: '14.2kg Domestic LPG Refill',
+        category: 'Domestic',
+        price: 850,
+        currency: 'INR',
+        description: 'Standard household LPG cylinder refill with doorstep delivery.',
+      },
+      {
+        name: '19kg Commercial Cylinder',
+        category: 'Commercial',
+        price: 1750,
+        currency: 'INR',
+        description: 'Heavy-duty commercial LPG cylinder for restaurants & catering.',
+      },
+      {
+        name: '5kg FTL Mini Cylinder',
+        category: 'Portable',
+        price: 450,
+        currency: 'INR',
+        description: 'Compact 5kg Free Trade LPG cylinder — easy to carry, instant swap.',
       },
     ],
   },
@@ -158,6 +190,29 @@ export const BUSINESS_PRESETS: readonly BusinessPreset[] = [
           'Fresh saree stock just arrived! Reply with your preferred fabric or budget to see today’s curated pieces.',
       },
     ],
+    catalogItems: [
+      {
+        name: 'Kanchipuram Pure Silk Saree',
+        category: 'Bridal Silk',
+        price: 8500,
+        currency: 'INR',
+        description: 'Handwoven Kanchipuram silk with rich zari border & unstitched blouse.',
+      },
+      {
+        name: 'Banarasi Georgette Saree',
+        category: 'Festive',
+        price: 4200,
+        currency: 'INR',
+        description: 'Lightweight Banarasi georgette drape with intricate floral motifs.',
+      },
+      {
+        name: 'Daily Wear Mulmul Cotton',
+        category: 'Cotton',
+        price: 1250,
+        currency: 'INR',
+        description: 'Soft breathable mulmul cotton saree ideal for daily & office wear.',
+      },
+    ],
   },
   {
     id: 'curry_shop',
@@ -215,6 +270,29 @@ export const BUSINESS_PRESETS: readonly BusinessPreset[] = [
         kind: 'text',
         content_text:
           'Your order is hot and ready! You can pick it up at the counter or our delivery partner is on the way.',
+      },
+    ],
+    catalogItems: [
+      {
+        name: 'Chicken Curry Family Pack',
+        category: 'Non-Veg Curries',
+        price: 260,
+        currency: 'INR',
+        description: 'Slow-cooked homestyle chicken curry (serves 2–3).',
+      },
+      {
+        name: 'Paneer Butter Masala (Full)',
+        category: 'Veg Curries',
+        price: 210,
+        currency: 'INR',
+        description: 'Rich creamy tomato gravy with soft cottage cheese cubes.',
+      },
+      {
+        name: 'Monthly Veg Tiffin (30 Meals)',
+        category: 'Tiffin Plans',
+        price: 3600,
+        currency: 'INR',
+        description: 'Daily fresh home-style lunch or dinner box with 2 curries, dal & rice.',
       },
     ],
   },
