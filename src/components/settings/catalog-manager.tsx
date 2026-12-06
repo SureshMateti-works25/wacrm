@@ -8,6 +8,7 @@ import {
   Package,
   Plus,
   ShoppingBag,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 
@@ -32,12 +33,13 @@ import {
 import { SettingsPanelHead } from './settings-panel-head';
 
 export function CatalogManager() {
-  const { defaultCurrency } = useAuth();
+  const { defaultCurrency, canEditSettings } = useAuth();
   const canSendMessages = useCan('send-messages');
 
   const [items, setItems] = useState<CatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [publishingFlow, setPublishingFlow] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -160,12 +162,75 @@ export function CatalogManager() {
     }
   }
 
+  async function handlePublishAutoFlow() {
+    if (!canEditSettings || publishingFlow) return;
+    setPublishingFlow(true);
+    try {
+      const res = await fetch('/api/catalog/auto-flow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error ?? 'Failed to publish Auto-Menu Flow');
+        return;
+      }
+      toast.success(
+        `Auto-Menu Flow is live (${data.itemCount} items)! Trigger keywords: ${(data.keywords as string[]).join(', ')}`,
+      );
+    } finally {
+      setPublishingFlow(false);
+    }
+  }
+
   return (
     <section className="max-w-3xl animate-in fade-in-50 space-y-4 duration-200">
       <SettingsPanelHead
         title="Catalog & menu"
         description="Manage products, saree pieces, gas cylinders, or daily curry items. Agents can send any item (with photo & price) in 1 click from the Inbox."
       />
+
+      {canEditSettings ? (
+        <Card className="border-primary/30 bg-primary-soft/20">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base text-foreground">
+              <Sparkles className="size-4 text-primary" />
+              Auto-Menu WhatsApp Flow
+            </CardTitle>
+            <CardDescription className="text-muted-foreground">
+              Automatically reply with an interactive WhatsApp List of your
+              in-stock items (up to 10) whenever a customer texts{' '}
+              <strong>menu</strong>, <strong>catalog</strong>,{' '}
+              <strong>book</strong>, <strong>price</strong>, or{' '}
+              <strong>hi</strong>.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">
+              Click after updating items or prices to sync your live Flow.
+            </p>
+            <Button
+              type="button"
+              disabled={publishingFlow || items.filter((i) => i.in_stock).length === 0}
+              onClick={handlePublishAutoFlow}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              {publishingFlow ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  Publishing...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="size-4" />
+                  Publish Auto-Menu Flow
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {canSendMessages ? (
         <Card>
